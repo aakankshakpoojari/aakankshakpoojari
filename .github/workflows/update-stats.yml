@@ -1,0 +1,32 @@
+name: Update GitHub Stats SVGs
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch: 
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Stats SVGs
+        run: |
+          mkdir -p stats
+          
+          curl -f -s "https://streak-stats.demolab.com/?user=aakankshakpoojari&background=45,1a1b26,24283b&border=414868&stroke=414868&ring=7aa2f7&fire=bb9af7&currStreakNum=c0caf5&sideNums=c0caf5&currStreakLabel=7aa2f7&sideLabels=a9b1d6&dates=565f89" -o stats/streak.svg || true
+          
+          curl -f -s "https://github-stats-extended.vercel.app/api?username=aakankshakpoojari&show_icons=true&rank=true&bg_color=1a1b26&title_color=7aa2f7&text_color=c0caf5&icon_color=bb9af7&border_color=414868" -o stats/overview.svg || true
+          
+          curl -f -s "https://github-stats-extended.vercel.app/api/top-langs/?username=aakankshakpoojari&layout=compact&bg_color=1a1b26&title_color=7aa2f7&text_color=c0caf5&border_color=414868" -o stats/langs.svg || true
+
+      - name: Commit and push updated SVGs
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add stats/
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update cached github stats svgs" && git push)
